@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Check, ExternalLink, Loader2, MapPin, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, FileText, Loader2, MapPin, Trash2 } from "lucide-react";
 import { z } from "zod";
 import { AppShell } from "@/components/AppShell";
 import { EnergieLabel, StatusBadge } from "@/components/bezichtiging/Badges";
@@ -9,6 +9,9 @@ import { BeoordelingVelden, BezichtigingVelden, PandVelden } from "@/components/
 import { MediaGalerij } from "@/components/bezichtiging/MediaGalerij";
 import { AnalyseSectie } from "@/components/bezichtiging/AnalyseSectie";
 import { BuurtSectie } from "@/components/bezichtiging/BuurtSectie";
+import { ChecklistSectie } from "@/components/bezichtiging/ChecklistSectie";
+import { BegrotingSectie } from "@/components/bezichtiging/BegrotingSectie";
+import type { Begroting, ChecklistData } from "@/lib/checklist";
 import type { BuurtData } from "@/lib/buurt.functions";
 import {
   STATUSSEN,
@@ -28,6 +31,7 @@ import type { PropertyAnalysis } from "@/lib/types";
 const TABS = [
   { id: "gegevens", label: "Gegevens" },
   { id: "media", label: "Foto's & video's" },
+  { id: "staat", label: "Staat & kosten" },
   { id: "buurt", label: "Buurt & Kadaster" },
   { id: "beoordeling", label: "Beoordeling" },
   { id: "analyse", label: "Analyse" },
@@ -35,7 +39,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export const Route = createFileRoute("/bezichtiging/$id")({
-  validateSearch: z.object({ tab: z.enum(["gegevens", "media", "buurt", "beoordeling", "analyse"]).optional() }),
+  validateSearch: z.object({ tab: z.enum(["gegevens", "media", "staat", "buurt", "beoordeling", "analyse"]).optional() }),
   component: () => (
     <AppShell>
       <Detail />
@@ -76,7 +80,7 @@ function Detail() {
     setOpslaan(true);
     setFout(null);
     try {
-      const { id: _i, created_at: _c, updated_at: _u, created_by: _b, analyse_data: _a, buurt_data: _bd, buurt_at: _ba, ...patch } = concept;
+      const { id: _i, created_at: _c, updated_at: _u, created_by: _b, analyse_data: _a, buurt_data: _bd, buurt_at: _ba, checklist: _cl, begroting: _bg, ...patch } = concept;
       const b = await wijzigBezichtiging(id, patch);
       bijwerken(b);
       reset(b);
@@ -101,6 +105,17 @@ function Detail() {
   const bewaarBuurt = async (d: BuurtData) => {
     const b = await wijzigBezichtiging(id, { buurt_data: d as any, buurt_at: new Date().toISOString() });
     bijwerken(b);
+  };
+
+  const bewaarChecklist = async (c: ChecklistData) => {
+    const b = await wijzigBezichtiging(id, { checklist: c as any });
+    qc.setQueryData(["bezichtiging", id], b);
+  };
+
+  const bewaarBegroting = async (begroting: Begroting, totaal: number) => {
+    const b = await wijzigBezichtiging(id, { begroting: begroting as any, renovatie_schatting: totaal });
+    bijwerken(b);
+    reset({ ...concept, renovatie_schatting: totaal });
   };
 
   const zetPerceel = async (m2: number) => {
@@ -169,6 +184,9 @@ function Detail() {
                 Kaart <ExternalLink className="size-3" />
               </a>
             )}
+            <Link to="/bezichtiging/$id/rapport" params={{ id }} className="inline-flex items-center gap-1 hover:text-foreground">
+              <FileText className="size-3.5" /> Rapport (PDF)
+            </Link>
             {b.funda_url && (
               <a href={b.funda_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-foreground">
                 Funda <ExternalLink className="size-3" />
@@ -221,6 +239,12 @@ function Detail() {
         </div>
       )}
       {tab === "media" && <MediaGalerij bezichtigingId={id} />}
+      {tab === "staat" && (
+        <div className="space-y-4">
+          <ChecklistSectie b={b} opslaan={bewaarChecklist} />
+          <BegrotingSectie b={b} opslaan={bewaarBegroting} />
+        </div>
+      )}
       {tab === "buurt" && <BuurtSectie b={b} opslaan={bewaarBuurt} zetPerceel={zetPerceel} />}
       {tab === "beoordeling" && <BeoordelingVelden c={concept} zet={zet} />}
       {tab === "analyse" && <AnalyseSectie b={b} opslaan={bewaarAnalyse} />}

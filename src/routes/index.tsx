@@ -1,7 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Camera, ImageOff, Loader2, Plus, Search } from "lucide-react";
+import { Camera, CheckSquare, ImageOff, LayoutGrid, Loader2, Map as MapIcon, Plus, Search, Square, X } from "lucide-react";
+import { Kaart } from "@/components/bezichtiging/Kaart";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { StatusBadge, EnergieLabel } from "@/components/bezichtiging/Badges";
 import {
@@ -32,6 +33,12 @@ function OverzichtInhoud() {
   const { isTeamlid } = useAuth();
   const [filter, setFilter] = useState<string>("alle");
   const [zoek, setZoek] = useState("");
+  const [weergave, setWeergave] = useState<"lijst" | "kaart">("lijst");
+  const [selecteren, setSelecteren] = useState(false);
+  const [selectie, setSelectie] = useState<string[]>([]);
+  const navigate = useNavigate();
+  const wisselSelectie = (id: string) =>
+    setSelectie((s) => (s.includes(id) ? s.filter((x) => x !== id) : s.length >= 4 ? s : [...s, id]));
 
   const lijst = useQuery({
     queryKey: ["bezichtigingen"],
@@ -86,7 +93,35 @@ function OverzichtInhoud() {
             className="w-full bg-card rounded-md pl-9 pr-3 py-2.5 text-sm border border-border"
           />
         </div>
+        <div className="flex gap-2">
+          <div className="flex rounded-md border border-border overflow-hidden bg-card">
+            <button
+              onClick={() => setWeergave("lijst")}
+              className={`px-3 py-2 text-sm inline-flex items-center gap-1.5 ${weergave === "lijst" ? "bg-navy text-primary-foreground" : "text-muted-foreground"}`}
+            >
+              <LayoutGrid className="size-4" /> Lijst
+            </button>
+            <button
+              onClick={() => { setWeergave("kaart"); setSelecteren(false); }}
+              className={`px-3 py-2 text-sm inline-flex items-center gap-1.5 ${weergave === "kaart" ? "bg-navy text-primary-foreground" : "text-muted-foreground"}`}
+            >
+              <MapIcon className="size-4" /> Kaart
+            </button>
+          </div>
+          {weergave === "lijst" && (
+            <button
+              onClick={() => { setSelecteren((v) => !v); setSelectie([]); }}
+              className={`px-3 py-2 rounded-md text-sm font-semibold border inline-flex items-center gap-1.5 ${selecteren ? "bg-navy text-primary-foreground border-transparent" : "bg-card border-border text-muted-foreground"}`}
+            >
+              {selecteren ? <X className="size-4" /> : <CheckSquare className="size-4" />}
+              {selecteren ? "Stoppen" : "Vergelijken"}
+            </button>
+          )}
+        </div>
       </div>
+      {selecteren && (
+        <p className="text-xs text-muted-foreground -mt-2 mb-3">Tik 2 tot 4 panden aan om ze naast elkaar te zetten.</p>
+      )}
       <div className="flex gap-1.5 overflow-x-auto pb-2 mb-3 -mx-4 px-4">
         <FilterKnop actief={filter === "alle"} onClick={() => setFilter("alle")}>
           Alle {lijst.data ? `(${lijst.data.length})` : ""}
@@ -106,6 +141,8 @@ function OverzichtInhoud() {
         <p className="text-sm text-destructive">Laden mislukt: {(lijst.error as Error).message}</p>
       ) : !lijst.data?.length ? (
         <LegeStaat />
+      ) : weergave === "kaart" ? (
+        <Kaart items={zichtbaar} />
       ) : !zichtbaar.length ? (
         <p className="text-sm text-muted-foreground py-10 text-center">Geen bezichtigingen met dit filter.</p>
       ) : (
@@ -118,7 +155,13 @@ function OverzichtInhoud() {
                 key={b.id}
                 to="/bezichtiging/$id"
                 params={{ id: b.id }}
-                className="panel overflow-hidden lift block"
+                onClick={(e) => {
+                  if (selecteren) {
+                    e.preventDefault();
+                    wisselSelectie(b.id);
+                  }
+                }}
+                className={`panel overflow-hidden lift block ${selecteren && selectie.includes(b.id) ? "ring-2 ring-primary" : ""}`}
               >
                 <div className="aspect-[16/10] bg-muted relative">
                   {foto ? (
@@ -131,6 +174,11 @@ function OverzichtInhoud() {
                   <div className="absolute top-2 left-2">
                     <StatusBadge status={b.status} />
                   </div>
+                  {selecteren && (
+                    <div className="absolute bottom-2 right-2 bg-card rounded p-0.5 shadow">
+                      {selectie.includes(b.id) ? <CheckSquare className="size-5 text-navy" /> : <Square className="size-5 text-muted-foreground" />}
+                    </div>
+                  )}
                   {b.energielabel && (
                     <div className="absolute top-2 right-2">
                       <EnergieLabel label={b.energielabel} />
@@ -152,6 +200,17 @@ function OverzichtInhoud() {
               </Link>
             );
           })}
+        </div>
+      )}
+
+      {selecteren && selectie.length >= 2 && (
+        <div className="fixed inset-x-0 bottom-20 md:bottom-6 z-40 flex justify-center px-4">
+          <button
+            onClick={() => navigate({ to: "/vergelijk", search: { ids: selectie.join(",") } })}
+            className="bg-navy text-primary-foreground rounded-full px-6 py-3 text-sm font-bold shadow-elevated"
+          >
+            Vergelijk {selectie.length} panden
+          </button>
         </div>
       )}
 

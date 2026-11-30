@@ -12,8 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnalyseRouteImport } from './routes/analyse'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrijzenRouteImport } from './routes/prijzen'
+import { Route as VergelijkRouteImport } from './routes/vergelijk'
 import { Route as BezichtigingIdRouteImport } from './routes/bezichtiging.$id'
 import { Route as BezichtigingNieuwRouteImport } from './routes/bezichtiging.nieuw'
+import { Route as BezichtigingIdRapportRouteImport } from './routes/bezichtiging.$id_.rapport'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,6 +33,16 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrijzenRoute = PrijzenRouteImport.update({
+  id: '/prijzen',
+  path: '/prijzen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VergelijkRoute = VergelijkRouteImport.update({
+  id: '/vergelijk',
+  path: '/vergelijk',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BezichtigingIdRoute = BezichtigingIdRouteImport.update({
   id: '/bezichtiging/$id',
   path: '/bezichtiging/$id',
@@ -40,50 +53,85 @@ const BezichtigingNieuwRoute = BezichtigingNieuwRouteImport.update({
   path: '/bezichtiging/nieuw',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BezichtigingIdRapportRoute = BezichtigingIdRapportRouteImport.update({
+  id: '/bezichtiging/$id_/rapport',
+  path: '/bezichtiging/$id/rapport',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analyse': typeof AnalyseRoute
   '/login': typeof LoginRoute
+  '/prijzen': typeof PrijzenRoute
+  '/vergelijk': typeof VergelijkRoute
   '/bezichtiging/$id': typeof BezichtigingIdRoute
   '/bezichtiging/nieuw': typeof BezichtigingNieuwRoute
+  '/bezichtiging/$id/rapport': typeof BezichtigingIdRapportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analyse': typeof AnalyseRoute
   '/login': typeof LoginRoute
+  '/prijzen': typeof PrijzenRoute
+  '/vergelijk': typeof VergelijkRoute
   '/bezichtiging/$id': typeof BezichtigingIdRoute
   '/bezichtiging/nieuw': typeof BezichtigingNieuwRoute
+  '/bezichtiging/$id/rapport': typeof BezichtigingIdRapportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/analyse': typeof AnalyseRoute
   '/login': typeof LoginRoute
+  '/prijzen': typeof PrijzenRoute
+  '/vergelijk': typeof VergelijkRoute
   '/bezichtiging/$id': typeof BezichtigingIdRoute
   '/bezichtiging/nieuw': typeof BezichtigingNieuwRoute
+  '/bezichtiging/$id_/rapport': typeof BezichtigingIdRapportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/analyse' | '/login' | '/bezichtiging/$id' | '/bezichtiging/nieuw'
+    | '/'
+    | '/analyse'
+    | '/login'
+    | '/prijzen'
+    | '/vergelijk'
+    | '/bezichtiging/$id'
+    | '/bezichtiging/nieuw'
+    | '/bezichtiging/$id/rapport'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/analyse' | '/login' | '/bezichtiging/$id' | '/bezichtiging/nieuw'
+  to:
+    | '/'
+    | '/analyse'
+    | '/login'
+    | '/prijzen'
+    | '/vergelijk'
+    | '/bezichtiging/$id'
+    | '/bezichtiging/nieuw'
+    | '/bezichtiging/$id/rapport'
   id:
     | '__root__'
     | '/'
     | '/analyse'
     | '/login'
+    | '/prijzen'
+    | '/vergelijk'
     | '/bezichtiging/$id'
     | '/bezichtiging/nieuw'
+    | '/bezichtiging/$id_/rapport'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalyseRoute: typeof AnalyseRoute
   LoginRoute: typeof LoginRoute
+  PrijzenRoute: typeof PrijzenRoute
+  VergelijkRoute: typeof VergelijkRoute
   BezichtigingIdRoute: typeof BezichtigingIdRoute
   BezichtigingNieuwRoute: typeof BezichtigingNieuwRoute
+  BezichtigingIdRapportRoute: typeof BezichtigingIdRapportRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -109,6 +157,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/prijzen': {
+      id: '/prijzen'
+      path: '/prijzen'
+      fullPath: '/prijzen'
+      preLoaderRoute: typeof PrijzenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vergelijk': {
+      id: '/vergelijk'
+      path: '/vergelijk'
+      fullPath: '/vergelijk'
+      preLoaderRoute: typeof VergelijkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/bezichtiging/$id': {
       id: '/bezichtiging/$id'
       path: '/bezichtiging/$id'
@@ -123,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BezichtigingNieuwRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bezichtiging/$id_/rapport': {
+      id: '/bezichtiging/$id_/rapport'
+      path: '/bezichtiging/$id/rapport'
+      fullPath: '/bezichtiging/$id/rapport'
+      preLoaderRoute: typeof BezichtigingIdRapportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -130,8 +199,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyseRoute: AnalyseRoute,
   LoginRoute: LoginRoute,
+  PrijzenRoute: PrijzenRoute,
+  VergelijkRoute: VergelijkRoute,
   BezichtigingIdRoute: BezichtigingIdRoute,
   BezichtigingNieuwRoute: BezichtigingNieuwRoute,
+  BezichtigingIdRapportRoute: BezichtigingIdRapportRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

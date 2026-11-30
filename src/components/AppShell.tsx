@@ -1,12 +1,13 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Building2, Calculator, ClipboardList, Loader2, LogOut } from "lucide-react";
+import { Building2, Calculator, ClipboardList, Euro, Loader2, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
 const NAV = [
   { to: "/", label: "Bezichtigingen", icon: ClipboardList },
   { to: "/analyse", label: "Snelle analyse", icon: Calculator },
+  { to: "/prijzen", label: "Onze prijzen", icon: Euro },
 ] as const;
 
 /** Vaste layout voor ingelogde pagina's: header op desktop, onderbalk op mobiel. */
@@ -68,7 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {isTeamlid === false ? <GeenToegang email={session.user.email} /> : children}
       </main>
 
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card border-t border-border grid grid-cols-2 pb-[env(safe-area-inset-bottom)]">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card border-t border-border grid grid-cols-3 pb-[env(safe-area-inset-bottom)]">
         {NAV.map((n) => (
           <Link
             key={n.to}

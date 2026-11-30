@@ -7,6 +7,8 @@ type BezichtigingRow = {
   analyse_at: string | null;
   analyse_data: Json | null;
   bag_id: string | null;
+  begroting: Json | null;
+  checklist: Json;
   bod_idee: number | null;
   bouwjaar: number | null;
   bronnen: Json;
@@ -65,6 +67,17 @@ type MediaRow = {
   soort: string;
 };
 
+type KostenpostRow = {
+  sleutel: string;
+  naam: string;
+  eenheid: string;
+  prijs: number;
+  basis: string;
+  factor: number;
+  volgorde: number;
+  updated_at: string;
+};
+
 type TeamLidRow = { created_at: string; email: string; naam: string | null };
 
 type Optional<T, Required extends keyof T> = Partial<T> & Pick<T, Required>;
@@ -93,6 +106,12 @@ export type Database = {
           },
         ];
       };
+      kostenposten: {
+        Row: KostenpostRow;
+        Insert: Optional<KostenpostRow, "sleutel" | "naam" | "eenheid">;
+        Update: Partial<KostenpostRow>;
+        Relationships: [];
+      };
       team_leden: {
         Row: TeamLidRow;
         Insert: Optional<TeamLidRow, "email">;
@@ -111,3 +130,4 @@ export type Bezichtiging = BezichtigingRow;
 export type BezichtigingInsert = Database["public"]["Tables"]["bezichtigingen"]["Insert"];
 export type BezichtigingUpdate = Database["public"]["Tables"]["bezichtigingen"]["Update"];
 export type BezichtigingMedia = MediaRow;
+export type Kostenpost = KostenpostRow;
