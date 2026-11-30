@@ -138,7 +138,7 @@ export function BezichtigingVelden({ c, zet }: { c: Concept; zet: Zet }) {
         <Tekst c={c} zet={zet} veld="adres" label="Adres" breed />
         <Tekst c={c} zet={zet} veld="datum" label="Datum" type="date" />
         <Keuze c={c} zet={zet} veld="status" label="Status" opties={STATUSSEN.map((s) => ({ id: s.id, label: s.label }))} />
-        <Tekst c={c} zet={zet} veld="aanwezig" label="Wie waren erbij" placeholder="Riemer, Evert" />
+        <Tekst c={c} zet={zet} veld="aanwezig" label="Wie waren erbij" placeholder="Namen, bijv. makelaar of aannemer" />
         <Tekst c={c} zet={zet} veld="makelaar" label="Makelaar" />
         <Tekst c={c} zet={zet} veld="makelaar_contact" label="Contact makelaar" placeholder="Telefoon of e-mail" />
         <Tekst c={c} zet={zet} veld="funda_url" label="Funda-link" type="url" />
